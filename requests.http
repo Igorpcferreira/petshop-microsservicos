@@ -1,0 +1,137 @@
+### Pet Shop - Coleção de testes
+### VS Code: instale a extensão "REST Client" e clique em "Send Request" acima de cada bloco.
+### Postman/Insomnia: copie o método, a URL e o corpo JSON.
+
+@cadastro = http://localhost:8081
+@servicos = http://localhost:8082
+
+############################################################
+# MS-CADASTRO (8081) - TUTORES
+############################################################
+
+### Listar tutores (já vem com seed)
+GET {{cadastro}}/tutores
+
+### Buscar tutor por id
+GET {{cadastro}}/tutores/1
+
+### Criar tutor
+POST {{cadastro}}/tutores
+Content-Type: application/json
+
+{
+  "nome": "Joao Pereira",
+  "cpf": "999.888.777-66",
+  "telefone": "41 98888-1234",
+  "email": "joao@email.com"
+}
+
+### Atualizar tutor
+PUT {{cadastro}}/tutores/1
+Content-Type: application/json
+
+{
+  "nome": "Igor Ferreira",
+  "cpf": "111.222.333-44",
+  "telefone": "41 99999-0000",
+  "email": "igor.novo@email.com"
+}
+
+### Deletar tutor
+DELETE {{cadastro}}/tutores/2
+
+### (Validação) Tutor sem nome -> 400
+POST {{cadastro}}/tutores
+Content-Type: application/json
+
+{
+  "cpf": "000.000.000-00"
+}
+
+############################################################
+# MS-CADASTRO (8081) - PETS
+############################################################
+
+### Listar pets
+GET {{cadastro}}/pets
+
+### Criar pet (tutorId precisa existir)
+POST {{cadastro}}/pets
+Content-Type: application/json
+
+{
+  "nome": "Bidu",
+  "especie": "Cachorro",
+  "raca": "Poodle",
+  "idade": 4,
+  "porte": "PEQUENO",
+  "tutorId": 1
+}
+
+### (Regra) Criar pet com tutor inexistente -> 400
+POST {{cadastro}}/pets
+Content-Type: application/json
+
+{
+  "nome": "Fantasma",
+  "especie": "Gato",
+  "tutorId": 999
+}
+
+############################################################
+# MS-SERVICOS (8082) - SERVIÇOS AGENDADOS
+############################################################
+
+### Listar serviços
+GET {{servicos}}/servicos
+
+### Agendar serviço com pet EXISTENTE -> 201 (puxa petNome/tutorNome do 8081)
+POST {{servicos}}/servicos
+Content-Type: application/json
+
+{
+  "tipo": "BANHO",
+  "descricao": "Banho e tosa higienica",
+  "dataHora": "2026-12-20T10:00:00",
+  "valor": 80.00,
+  "petId": 1
+}
+
+### (Comunicação REST) Agendar com pet INEXISTENTE -> 400
+POST {{servicos}}/servicos
+Content-Type: application/json
+
+{
+  "tipo": "VACINA",
+  "descricao": "Vacina antirrabica",
+  "dataHora": "2026-12-21T14:00:00",
+  "valor": 120.00,
+  "petId": 999
+}
+
+### (Validação) Valor negativo -> 400
+POST {{servicos}}/servicos
+Content-Type: application/json
+
+{
+  "tipo": "TOSA",
+  "dataHora": "2026-12-22T09:00:00",
+  "valor": -5,
+  "petId": 1
+}
+
+### Atualizar serviço
+PUT {{servicos}}/servicos/1
+Content-Type: application/json
+
+{
+  "tipo": "BANHO",
+  "descricao": "Banho completo + hidratacao",
+  "dataHora": "2026-12-20T11:00:00",
+  "status": "CONCLUIDO",
+  "valor": 95.00,
+  "petId": 1
+}
+
+### Deletar serviço
+DELETE {{servicos}}/servicos/1
